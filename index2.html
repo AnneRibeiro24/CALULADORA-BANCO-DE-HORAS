@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Calculadora de Horas Extras e Débito</title>
+  
+  <!-- Favicon (ícone do navegador) -->
+  <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/992/992703.png" type="image/png" />
+
+  <style>
+    :root {
+      --roxo-escuro: #6f42c1;
+      --lilas-medio: #9b59b6;
+      --lavanda: #b388eb;
+      --roxo-intenso: #8e44ad;
+      --roxo-azulado: #7e57c2;
+      --verde: #28a745;
+      --vermelho: #dc3545;
+      --cinza: #6c757d;
+      --fundo-claro: #f5efff;
+      --texto-claro: #2d235f;
+      --fundo-escuro: #3b2f5c;
+      --texto-escuro: #dcd6f7;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--fundo-claro);
+      color: var(--texto-claro);
+      margin: 0;
+      padding: 0;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    body.dark-mode {
+      background-color: var(--fundo-escuro);
+      color: var(--texto-escuro);
+    }
+
+    .container {
+      max-width: 700px;
+      margin: 50px auto;
+      background-color: #fff;
+      border-radius: 12px;
+      box-shadow: 0 0 20px rgba(111, 66, 193, 0.3);
+      padding: 30px;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    body.dark-mode .container {
+      background-color: #4a3f7c;
+      color: var(--texto-escuro);
+      box-shadow: 0 0 25px rgba(155, 89, 182, 0.7);
+    }
+
+    h1 {
+      text-align: center;
+      color: var(--roxo-escuro);
+      margin-bottom: 25px;
+      transition: color 0.3s;
+      font-weight: 700;
+    }
+
+    body.dark-mode h1 {
+      color: var(--lavanda);
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: 600;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      margin-top: 5px;
+      border-radius: 6px;
+      border: 1.5px solid var(--lilas-medio);
+      transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+      color: var(--texto-claro);
+      background-color: #faf5ff;
+    }
+
+    input::placeholder {
+      color: #9b8cc0;
+    }
+
+    body.dark-mode input, body.dark-mode select {
+      background-color: #5a4f9e;
+      color: var(--texto-escuro);
+      border-color: var(--lavanda);
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      margin-top: 20px;
+      background-color: var(--roxo-escuro);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+      font-weight: 600;
+    }
+
+    button:hover {
+      background-color: #5936a2;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .card {
+      padding: 18px 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 3px 8px rgba(111,66,193,0.25);
+      transition: background-color 0.3s;
+    }
+
+    .salario     { background-color: var(--roxo-escuro); }
+    .hora-normal { background-color: var(--lilas-medio); color: #2d235f; }
+    .extra50     { background-color: var(--lavanda); color: #2d235f; }
+    .extra100    { background-color: var(--roxo-intenso); }
+    .total       { background-color: var(--roxo-azulado); }
+
+    .pago {
+      background-color: var(--verde) !important;
+      color: #fff !important;
+      box-shadow: 0 0 12px var(--verde);
+    }
+
+    .descontado {
+      background-color: var(--vermelho) !important;
+      color: #fff !important;
+      box-shadow: 0 0 12px var(--vermelho);
+    }
+
+    .voltar-btn {
+      background-color: var(--vermelho);
+    }
+
+    .voltar-btn:hover {
+      background-color: #a71d2a;
+    }
+
+    .limpar-btn {
+      background-color: var(--cinza);
+    }
+
+    .limpar-btn:hover {
+      background-color: #565e64;
+    }
+
+    .exportar-btn {
+      background-color: #20c997;
+    }
+
+    .exportar-btn:hover {
+      background-color: #17a589;
+    }
+
+    #toggle-theme {
+      width: auto;
+      background-color: var(--lilas-medio);
+      margin-bottom: 20px;
+      font-weight: 700;
+    }
+
+    #toggle-theme:hover {
+      background-color: var(--lavanda);
+    }
+
+    /* Rodapé */
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      font-size: 14px;
+      color: #888;
+    }
+
+    body.dark-mode footer {
+      color: #ccc;
+    }
+
+    /* Impressão */
+    @media print {
+      body, .container {
+        background-color: #fff !important;
+        color: #000 !important;
+        box-shadow: none !important;
+      }
+      .card {
+        box-shadow: 0 0 10px #6f42c1 !important;
+        border: 2px solid #6f42c1 !important;
+        color: #4b0082 !important;
+        font-weight: 700;
+        page-break-inside: avoid;
+      }
+      button, #toggle-theme, select, input {
+        display: none !important;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        margin: 20px;
+        padding: 20px;
+      }
+      button {
+        font-size: 14px;
+      }
+    }
+
+    /* Cabeçalho com ícone */
+    .header {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .header img {
+      width: 48px;
+      height: 48px;
+      vertical-align: middle;
+      margin-right: 10px;
+    }
+
+    .header-title {
+      display: inline-block;
+      font-size: 24px;
+      font-weight: bold;
+      color: var(--roxo-escuro);
+    }
+
+    body.dark-mode .header-title {
+      color: var(--lavanda);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <div class="header">
+      <img src="https://cdn-icons-png.flaticon.com/512/992/992703.png" alt="Ícone de Calculadora">
+      <span class="header-title">Calculadora de Horas Extras e Débito</span>
+    </div>
+
+    <button id="toggle-theme">🌙 Modo Noturno</button>
+
+    <!-- Página 1 -->
+    <div id="pagina1">
+      <label for="salario">Salário Bruto Mensal (R$):</label>
+      <input type="text" id="salario" placeholder="Ex: 3300,00" />
+
+      <label for="jornada">Jornada Mensal:</label>
+      <select id="jornada">
+        <option value="">-- Selecione a jornada --</option>
+        <option value="200">200 horas</option>
+        <option value="220">220 horas</option>
+      </select>
+
+      <label for="saldoTipo">Tipo do saldo de horas:</label>
+      <select id="saldoTipo">
+        <option value="">-- Selecione --</option>
+        <option value="positivo">Saldo Positivo (Horas Extras a Receber)</option>
+        <option value="negativo">Saldo Negativo (Horas a Descontar)</option>
+      </select>
+
+      <label for="horas50">Horas com adicional de 50%:</label>
+      <input type="text" id="horas50" placeholder="Ex: 5,5" />
+
+      <label for="horas100">Horas com adicional de 100%:</label>
+      <input type="text" id="horas100" placeholder="Ex: 2" />
+
+      <button onclick="mostrarResultados()">Calcular</button>
+      <button class="limpar-btn" onclick="limparCampos()">Limpar Campos</button>
+    </div>
+
+    <!-- Página 2 -->
+    <div id="pagina2" class="hidden">
+      <h1>Resultado</h1>
+      <div id="resultado"></div>
+
+      <button class="voltar-btn" onclick="voltar()">← Voltar</button>
+      <button class="exportar-btn" onclick="window.print()">Exportar/Imprimir</button>
+    </div>
+
+    <!-- Rodapé -->
+    <footer>
+      © 2025 Anne Ribeiro. Todos os direitos reservados.
+    </footer>
+  </div>
+
+  <script>
+    function formatarNumero(valor) {
+      if (!valor) return NaN;
+      return parseFloat(valor.replace(',', '.'));
+    }
+
+    function formatarMoeda(valor) {
+      return valor.toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+      });
+    }
+
+    function mostrarResultados() {
+      const salario = formatarNumero(document.getElementById("salario").value);
+      const jornada = parseInt(document.getElementById("jornada").value);
+      const saldoTipo = document.getElementById("saldoTipo").value;
+      const horas50 = formatarNumero(document.getElementById("horas50").value) || 0;
+      const horas100 = formatarNumero(document.getElementById("horas100").value) || 0;
+      const resultadoDiv = document.getElementById("resultado");
+
+      if (isNaN(salario) || salario <= 0) {
+        alert("Por favor, informe um salário válido maior que zero.");
+        return;
+      }
+      if (![200, 220].includes(jornada)) {
+        alert("Por favor, selecione uma jornada válida (200h ou 220h).");
+        return;
+      }
+      if (saldoTipo !== "positivo" && saldoTipo !== "negativo") {
+        alert("Por favor, selecione o tipo do saldo de horas (positivo ou negativo).");
+        return;
+      }
+      if (horas50 < 0 || horas100 < 0) {
+        alert("Horas extras não podem ser negativas.");
+        return;
+      }
+
+      const valorHoraNormal = salario / jornada;
+      const valorHora50 = valorHoraNormal * 1.5;
+      const valorHora100 = valorHoraNormal * 2;
+
+      const total50 = horas50 * valorHora50;
+      const total100 = horas100 * valorHora100;
+      let valorSaldo = total50 + total100;
+
+      if (saldoTipo === "negativo") {
+        valorSaldo = -valorSaldo;
+      }
+
+      let situacaoTexto = "";
+      let situacaoCorClass = "";
+
+      if (valorSaldo > 0) {
+        situacaoTexto = `Valor a RECEBER: ${formatarMoeda(valorSaldo)}`;
+        situacaoCorClass = "pago";
+      } else if (valorSaldo < 0) {
+        situacaoTexto = `Valor a DESCONTAR: ${formatarMoeda(Math.abs(valorSaldo))}`;
+        situacaoCorClass = "descontado";
+      } else {
+        situacaoTexto = `Sem saldo a receber ou descontar.`;
+        situacaoCorClass = "total";
+      }
+
+      resultadoDiv.innerHTML = `
+        <div class="card salario">
+          Salário Bruto: <strong>${formatarMoeda(salario)}</strong><br>
+          Jornada Mensal: <strong>${jornada} horas</strong>
+        </div>
+
+        <div class="card hora-normal">
+          Valor da hora normal: <strong>${formatarMoeda(valorHoraNormal)}</strong>
+        </div>
+
+        <div class="card extra50">
+          Horas 50%: <strong>${horas50.toFixed(2)}</strong> x ${formatarMoeda(valorHora50)} = <strong>${formatarMoeda(total50)}</strong>
+        </div>
+
+        <div class="card extra100">
+          Horas 100%: <strong>${horas100.toFixed(2)}</strong> x ${formatarMoeda(valorHora100)} = <strong>${formatarMoeda(total100)}</strong>
+        </div>
+
+        <div class="card total ${situacaoCorClass}">
+          ${situacaoTexto}
+        </div>
+      `;
+
+      document.getElementById("pagina1").classList.add("hidden");
+      document.getElementById("pagina2").classList.remove("hidden");
+    }
+
+    function limparCampos() {
+      document.getElementById("salario").value = "";
+      document.getElementById("jornada").value = "";
+      document.getElementById("saldoTipo").value = "";
+      document.getElementById("horas50").value = "";
+      document.getElementById("horas100").value = "";
+    }
+
+    function voltar() {
+      document.getElementById("pagina1").classList.remove("hidden");
+      document.getElementById("pagina2").classList.add("hidden");
+      document.getElementById("resultado").innerHTML = "";
+    }
+
+    // Tema claro/escuro
+    const toggleBtn = document.getElementById('toggle-theme');
+    toggleBtn.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      toggleBtn.textContent = document.body.classList.contains('dark-mode')
+        ? "☀️ Modo Claro"
+        : "🌙 Modo Noturno";
+    });
+  </script>
+</body>
+</html>
